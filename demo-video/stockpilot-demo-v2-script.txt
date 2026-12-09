@@ -1,0 +1,39 @@
+StockPilot — Demo Video v2 — Narration Script
+Voice: edge-tts en-US-GuyNeural (same voice family as v1)
+Format: 1920x1080, 30 fps, H.264 + AAC, burned-in subtitles in a
+reserved bottom band. Demo data is a recorded API snapshot and is
+labeled on screen; the market quote is labeled "Demo quote
+(illustrative)".
+
+[S1 — Opening: stacked lockup + tagline]
+Meet StockPilot — a read-only research agent for tokenized stocks on Base.
+
+[S2 — Problem]
+Tokenized stocks trade around the clock. But a token is not always one
+share, and market quotes can drift away from the reference value
+unnoticed.
+
+[S3 — Lookup: typing ANTc, recorded mode, demo quote]
+Give StockPilot a symbol — for example ANTc. It reads the public
+Tokenized Stocks API: contract, supply, multiplier, and the Chainlink
+NAV reference. This demo uses a recorded snapshot, labeled on screen.
+
+[S4 — Brief: metrics count up and settle]
+One click builds the brief. Total supply: thirteen thousand, four
+hundred fifty-one tokens. Multiplier: one. NAV per token: one hundred
+sixteen dollars and nine cents. Every figure is sourced.
+
+[S5 — Premium and deviation alert]
+Add a market quote, and StockPilot compares it with NAV. This demo
+quote sits ten percent above the reference — past the five percent
+threshold, so the deviation alert fires. Risk flags and sources are
+always shown.
+
+[S6 — Watchlist]
+Pin tokens to the watchlist to track them. ANTc carries its deviation
+alert. SANc has no published NAV yet, so StockPilot says so — instead
+of inventing a price.
+
+[S7 — Closing: horizontal lockup, demo + repo URLs, Built on Base]
+StockPilot. Sourced research briefs for tokenized stocks. Try the
+demo, and read the code on GitHub.
