@@ -14,6 +14,10 @@ A read-only research agent for Coinbase tokenized stocks on Base.
 
 StockPilot is an information tool. It does not trade, does not connect to a wallet, does not hold funds, and its output is research information, not financial advice.
 
+## Hosted demo
+
+**<https://toniadreal.github.io/stockpilot/>** — a fully static build of this app (GitHub Pages). In the static demo, briefs are generated in your browser: recorded mode runs the engine against a labeled snapshot of the API captured on 2026-12-09 (ANTc, SANc, RKTc) and always works; live mode is offered in the UI but the API does not send CORS headers, so browsers block direct calls from the static site — run the app locally for live data (below), where the `/api/brief` route calls the API server-side.
+
 ## Quick start
 
 ```bash
@@ -21,7 +25,9 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Then request a brief:
+Open the app: the home page is the brief lookup (symbol or contract address, live or recorded mode, optional sourced market quote), and `/watchlist` tracks pinned tokens with their latest brief summary and a deviation highlight at 5% or more. The list is stored only in your browser.
+
+The same engine is also exposed as JSON in server builds:
 
 ```bash
 # By symbol (a bare ticker like ANT also matches the issued symbol ANTc)
@@ -37,8 +43,9 @@ curl 'http://localhost:3000/api/brief?query=RKTc&source=recorded'
 ## Tests and build
 
 ```bash
-npm test           # vitest: API client, premium math, brief generator
-npm run build      # production build
+npm test           # vitest: API client, premium math, brief generator, watchlist logic
+npm run build      # production server build (includes /api/brief)
+npm run build:pages # static export for GitHub Pages into out/
 ```
 
 Tests run entirely offline against recorded API responses (`fixtures/tokenized-stocks-sample.json`, captured from the live API on 2026-12-09 with descriptions truncated).
@@ -70,14 +77,19 @@ src/lib/api-client.ts      Tokenized Stocks API client (injectable fetch)
 src/lib/premium.ts         Premium/discount + multiplier conversion math
 src/lib/brief.ts           Research brief generator
 src/lib/recorded-client.ts Offline client backed by the recorded sample
-src/app/api/brief/route.ts JSON endpoint: /api/brief?query=...
+src/lib/brief-client.ts    Runtime-aware brief fetching (route or in-browser)
+src/lib/watchlist.ts       Watchlist logic: add/remove, summaries, deviation alerts
+src/app/                   Brief lookup page (/), watchlist page (/watchlist)
+src/app/api/brief/route.ts JSON endpoint: /api/brief?query=... (server builds)
+src/components/            Lookup form, brief view, watchlist UI
+scripts/build-pages.mjs    Static-export build (parks the API route, restores it)
 tests/                     Vitest unit tests (mock/recorded responses)
 fixtures/                  Recorded API sample used by tests and offline mode
 ```
 
 ## Status and roadmap
 
-See [STATUS.md](./STATUS.md). Next blocks: web UI with watchlist and deviation alerts, hosted demo, demo video, and the Base Stocks Maxxing Season submission.
+See [STATUS.md](./STATUS.md). Next blocks: demo screen recording and the Base Stocks Maxxing Season submission (X post pending maintainer review, then the Google submission form).
 
 ## License
 

@@ -1,6 +1,6 @@
 # StockPilot — Status
 
-Last updated: 2026-12-09 (build round 1: data engine)
+Last updated: 2026-12-09 (build round 2: web UI + hosted demo)
 
 ## Round 1 — Data engine: DONE
 
@@ -23,7 +23,65 @@ Last updated: 2026-12-09 (build round 1: data engine)
   `fixtures/tokenized-stocks-sample.json`
 - [x] README (problem/solution, quick start, data source, testnet note), MIT LICENSE
 
+## Round 2 — Web UI + hosted demo: DONE
+
+- [x] Brief lookup page (`/`, `src/components/BriefLookup.tsx` + `BriefView.tsx`)
+  - query by symbol / bare ticker / contract address; live or recorded mode;
+    optional market price + source; renders the full structured brief
+    (on-chain metrics, NAV per token and per share, premium/discount,
+    risk flags, source citations, disclaimer)
+  - recorded data is badged "Recorded demo data (snapshot, not live)" in the
+    UI; a deviation ≥ 5% gets an alert badge next to the brief title
+- [x] Watchlist page (`/watchlist`, `src/components/Watchlist.tsx`)
+  - local list persisted in browser localStorage (`src/lib/watchlist.ts`):
+    add (from the lookup page or directly), remove, per-entry refresh that
+    re-runs the brief with the entry's stored mode and quote; each entry
+    shows the latest brief summary (NAV/token, NAV/share, deviation, risk
+    count); entries deviating ≥ 5% are highlighted with an alert badge
+- [x] Static export for GitHub Pages (`npm run build:pages`)
+  - Tradeoff (chosen per plan): `/api/brief` is a dynamic route and cannot
+    be statically exported, so `scripts/build-pages.mjs` parks
+    `src/app/api` for the export build and restores it after; the server
+    build (`npm run build`) keeps the route untouched
+  - In the static build, briefs are generated in the browser
+    (`src/lib/brief-client.ts`): recorded mode runs the engine against the
+    bundled fixture and always works; live mode calls the API directly
+    from the browser, but the API sends **no CORS headers** (verified
+    2026-12-09: GET with an `Origin` header returns no
+    `Access-Control-Allow-Origin`), so browsers block it and the UI
+    surfaces that explanation. Live data works in the local server build,
+    where `/api/brief` proxies server-side
+  - Export uses `basePath: /stockpilot` + `trailingSlash`, and
+    `public/.nojekyll` so Pages serves the `_next` assets
+- [x] Public GitHub repo **https://github.com/ToniAdreal/stockpilot**
+  (README, MIT LICENSE, topics: stockpilot, base, tokenized-stocks,
+  ai-agent, research); `main` pushed
+- [x] Hosted demo **https://toniadreal.github.io/stockpilot/** — the
+  `out/` export is published from the `gh-pages` branch (commit e2ba6f9);
+  Pages build status "built"
+
 ## Verification (all run 2026-12-09, this machine)
+
+### Round 2
+
+- `npm test` — **54/54 tests pass** (4 files: premium 15, api-client 15,
+  brief 9, watchlist 15 — watchlist add/remove/dedupe, summary extraction
+  from real recorded briefs, deviation-alert thresholds incl. the exact
+  5% boundary, storage round-trip and corruption handling), fully offline
+- `npm run build` — **passes** (server build: `/` and `/watchlist` static,
+  `/api/brief` dynamic, type check clean)
+- `npm run build:pages` — **passes** (static export to `out/`: `index.html`,
+  `watchlist/index.html`, `.nojekyll`; `src/app/api` restored afterwards)
+- Local serve check of the export under the `/stockpilot` prefix:
+  `/`, `/watchlist/`, and the JS chunks all HTTP 200, and the HTML contains
+  the rendered lookup UI (form labels, "Build research brief" button)
+- Live demo check (fetched over HTTPS after the Pages build finished):
+  `https://toniadreal.github.io/stockpilot/` → HTTP 200 with the rendered
+  app UI in the HTML; `/watchlist/` → HTTP 200; a referenced
+  `_next` JS chunk → HTTP 200. (Checked at HTTP/markup level from this
+  machine; no interactive browser session was used.)
+
+### Round 1
 
 - `npm test` — **39/39 tests pass** (3 files: premium 15, api-client 15, brief 9),
   fully offline against recorded/mock API responses
@@ -53,18 +111,21 @@ Last updated: 2026-12-09 (build round 1: data engine)
 
 ## Next blocks (in order)
 
-1. Web UI: brief lookup page rendering the brief, watchlist with per-token
-   deviation thresholds and alert state (local persistence first)
-2. Hosted demo deployment
-3. Demo screen recording (≤3 min) + X post copy (@buildonbase) — post only
-   after main-agent approval
-4. Google submission form (needs the X post link) and final rules check
+1. Demo screen recording (≤3 min) against the hosted demo + X post copy
+   (@buildonbase) — the post copy goes to the user for review first; do
+   not publish without that approval
+2. Google submission form (needs the X post link) and final rules check
    (Base Stocks Maxxing Season; submission deadline 2026-12-12 23:59 UTC
    per the latest organizer read)
 
 ## Blockers
 
-- None for the data engine. The API needs no key and no account.
+- None for the build. The API needs no key and no account; the GitHub repo
+  and Pages site are live.
+- Static-demo limitation (not a blocker): live mode cannot fetch from the
+  browser on the Pages site because the Tokenized Stocks API sends no CORS
+  headers; recorded mode is the working demo path there, and live mode
+  works in the local server build.
 - Submission-side gates (unchanged from execution package #16): the X post
-  needs main-agent approval before publishing; the Google form can only be
-  filled after the X post exists.
+  needs the user's review/approval before publishing; the Google form can
+  only be filled after the X post exists.
