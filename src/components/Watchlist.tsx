@@ -8,30 +8,23 @@ import {
   type WatchlistEntry,
 } from "@/lib/watchlist";
 import { useWatchlist } from "./useWatchlist";
-
-const buttonStyle = {
-  background: "#161b26",
-  border: "1px solid #232a3a",
-  borderRadius: 8,
-  color: "#e6e9ee",
-  padding: "7px 12px",
-  fontSize: 13,
-  cursor: "pointer",
-} as const;
-
-const inputStyle = {
-  background: "#10141d",
-  border: "1px solid #232a3a",
-  borderRadius: 8,
-  color: "#e6e9ee",
-  padding: "9px 12px",
-  fontSize: 14,
-} as const;
+import {
+  COLOR,
+  TABULAR,
+  cardStyle,
+  chipBaseStyle,
+  ghostButtonStyle,
+  grayChipStyle,
+  inputStyle,
+  primaryButtonStyle,
+} from "@/lib/theme";
 
 /**
- * Watchlist view: a local (browser-storage) list of tokens. Each entry
- * re-runs its brief on refresh and shows the latest summary; entries whose
- * market quote deviates from NAV by 5% or more are highlighted.
+ * Watchlist view: a local (browser-storage) list of tokens rendered as
+ * rows in a single card, per the brand keyframe. Each entry re-runs its
+ * brief on refresh and shows the latest summary; entries whose market
+ * quote deviates from NAV by 5% or more carry the red deviation chip
+ * (red is semantic only).
  */
 export default function Watchlist() {
   const watchlist = useWatchlist();
@@ -90,14 +83,14 @@ export default function Watchlist() {
   }
 
   if (!watchlist.loaded) {
-    return <p style={{ color: "#aab3c2" }}>Loading watchlist…</p>;
+    return <p style={{ color: COLOR.secondary }}>Loading watchlist…</p>;
   }
 
   return (
     <div>
       <form
         onSubmit={onAdd}
-        style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 18 }}
+        style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 24 }}
       >
         <input
           style={{ ...inputStyle, flex: "1 1 240px" }}
@@ -106,63 +99,91 @@ export default function Watchlist() {
           onChange={(event) => setNewQuery(event.target.value)}
           aria-label="New watchlist query"
         />
-        <button type="submit" style={{ ...buttonStyle, background: "#2b6cb0", border: "none", color: "#fff" }}>
+        <button type="submit" style={primaryButtonStyle}>
           Add to watchlist
         </button>
       </form>
 
       {watchlist.entries.length === 0 ? (
-        <p style={{ color: "#aab3c2", lineHeight: 1.7 }}>
+        <p style={{ color: COLOR.secondary, lineHeight: 1.7 }}>
           Your watchlist is empty. Add a token above, or build a brief on the
           lookup page and choose “Add to watchlist”. Entries are stored only
           in this browser. In recorded mode the demo sample covers ANTc, SANc,
           and RKTc.
         </p>
       ) : (
-        <div style={{ display: "grid", gap: 14 }}>
-          {watchlist.entries.map((entry) => {
+        <section style={{ ...cardStyle, padding: "4px 24px" }} aria-label="Watchlist entries">
+          {watchlist.entries.map((entry, index) => {
             const alert = entryAlerts(entry);
             const summary = entry.summary;
             return (
-              <section
+              <div
                 key={entry.query}
                 style={{
-                  border: alert ? "1px solid #9b2c2c" : "1px solid #232a3a",
-                  background: alert ? "#1d1216" : "#10141d",
-                  borderRadius: 10,
-                  padding: "14px 16px",
+                  padding: "18px 0",
+                  borderTop: index === 0 ? undefined : `1px solid ${COLOR.border}`,
                 }}
               >
                 <div
                   style={{
                     display: "flex",
                     flexWrap: "wrap",
-                    gap: 10,
-                    alignItems: "baseline",
-                    justifyContent: "space-between",
+                    gap: 14,
+                    alignItems: "center",
                   }}
                 >
-                  <h3 style={{ margin: 0, fontSize: 17 }}>
-                    {summary ? `${summary.symbol} — ${summary.name}` : entry.query}
-                    {alert && (
+                  <div style={{ minWidth: 150 }}>
+                    <div style={{ fontSize: 20, fontWeight: 600 }}>
+                      {summary ? summary.symbol : entry.query}
+                    </div>
+                    <div style={{ color: COLOR.tertiary, fontSize: 12, marginTop: 2 }}>
+                      {summary ? summary.name : "No brief yet"}
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: 16, ...TABULAR }}>
+                    {summary ? (
+                      summary.navPrice !== undefined ? (
+                        <>NAV {formatUsd(summary.navPrice, 2)}</>
+                      ) : (
+                        <span style={{ color: COLOR.tertiary }}>NAV unavailable</span>
+                      )
+                    ) : (
+                      <span style={{ color: COLOR.tertiary }}>—</span>
+                    )}
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: 8,
+                      alignItems: "center",
+                      marginLeft: "auto",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    {alert && summary && (
                       <span
                         style={{
-                          marginLeft: 10,
-                          fontSize: 12,
-                          borderRadius: 999,
-                          padding: "3px 10px",
-                          background: "#742a2a",
-                          color: "#feb2b2",
+                          ...chipBaseStyle,
+                          background: COLOR.red,
+                          color: COLOR.text,
+                          fontWeight: 600,
+                          fontSize: 13,
+                          padding: "6px 12px",
                         }}
                       >
-                        Deviation alert {formatPct(summary?.premiumPct)}
+                        {formatPct(summary.premiumPct)} deviation
                       </span>
                     )}
-                  </h3>
-                  <div style={{ display: "flex", gap: 8 }}>
+                    {summary && (
+                      <span style={{ ...grayChipStyle, fontSize: 13, padding: "6px 12px" }}>
+                        {summary.riskCount} risk {summary.riskCount === 1 ? "flag" : "flags"}
+                      </span>
+                    )}
                     <button
                       type="button"
-                      style={buttonStyle}
+                      style={ghostButtonStyle}
                       onClick={() => void refresh(entry)}
                       disabled={refreshing[entry.query]}
                     >
@@ -170,7 +191,7 @@ export default function Watchlist() {
                     </button>
                     <button
                       type="button"
-                      style={buttonStyle}
+                      style={ghostButtonStyle}
                       onClick={() => watchlist.remove(entry.query)}
                     >
                       Remove
@@ -178,7 +199,7 @@ export default function Watchlist() {
                   </div>
                 </div>
 
-                <p style={{ color: "#6b7688", fontSize: 13, margin: "6px 0" }}>
+                <p style={{ color: COLOR.tertiary, fontSize: 13, margin: "10px 0 0" }}>
                   Mode: {entry.mode === "live" ? "Live API data" : "Recorded demo data"}
                   {entry.marketPrice !== undefined &&
                     ` · quote ${formatUsd(entry.marketPrice)} (${entry.marketSource ?? "watchlist entry"})`}
@@ -190,43 +211,47 @@ export default function Watchlist() {
                     style={{
                       display: "flex",
                       flexWrap: "wrap",
-                      gap: 18,
+                      gap: 20,
                       fontSize: 14,
+                      marginTop: 8,
+                      color: COLOR.secondary,
                     }}
                   >
                     <span>
-                      NAV/token: <strong>{formatUsd(summary.navPrice)}</strong>
-                    </span>
-                    <span>
-                      NAV/share: <strong>{formatUsd(summary.navPerShare)}</strong>
+                      NAV/share:{" "}
+                      <strong style={{ color: COLOR.text, ...TABULAR }}>
+                        {formatUsd(summary.navPerShare, 2)}
+                      </strong>
                     </span>
                     <span>
                       Deviation:{" "}
-                      <strong style={{ color: alert ? "#feb2b2" : "#e6e9ee" }}>
+                      <strong
+                        style={{
+                          color: alert ? COLOR.red : COLOR.text,
+                          ...TABULAR,
+                        }}
+                      >
                         {summary.premiumPct !== undefined
                           ? `${formatPct(summary.premiumPct)} (${summary.premiumDirection})`
                           : "not computed (no quote or no NAV)"}
                       </strong>
                     </span>
-                    <span>
-                      Risk flags: <strong>{summary.riskCount}</strong>
-                    </span>
                   </div>
                 ) : (
-                  <p style={{ color: "#aab3c2", margin: 0 }}>
+                  <p style={{ color: COLOR.secondary, margin: "8px 0 0", fontSize: 14 }}>
                     No brief yet. Use Refresh to generate one.
                   </p>
                 )}
 
                 {errors[entry.query] && (
-                  <p role="alert" style={{ color: "#feb2b2", lineHeight: 1.6, marginBottom: 0 }}>
+                  <p role="alert" style={{ color: COLOR.red, lineHeight: 1.6, marginBottom: 0 }}>
                     {errors[entry.query]}
                   </p>
                 )}
-              </section>
+              </div>
             );
           })}
-        </div>
+        </section>
       )}
     </div>
   );

@@ -7,42 +7,21 @@ import type { BriefMode } from "@/lib/watchlist";
 import { summarizeBrief } from "@/lib/watchlist";
 import BriefView from "./BriefView";
 import { useWatchlist } from "./useWatchlist";
+import {
+  COLOR,
+  cardStyle,
+  chipBaseStyle,
+  inputStyle,
+  labelStyle,
+  primaryButtonStyle,
+} from "@/lib/theme";
 
-const inputStyle = {
-  background: "#10141d",
-  border: "1px solid #232a3a",
-  borderRadius: 8,
-  color: "#e6e9ee",
-  padding: "9px 12px",
-  fontSize: 14,
-} as const;
-
-const labelStyle = {
-  display: "block",
-  fontSize: 12,
-  color: "#6b7688",
-  textTransform: "uppercase",
-  letterSpacing: 0.6,
-  marginBottom: 6,
-} as const;
-
-const buttonStyle = {
-  background: "#2b6cb0",
-  color: "#fff",
-  border: "none",
-  borderRadius: 8,
-  padding: "10px 18px",
-  fontSize: 14,
-  cursor: "pointer",
-} as const;
-
-const chipStyle = {
-  background: "#161b26",
-  border: "1px solid #232a3a",
-  borderRadius: 999,
-  color: "#aab3c2",
-  padding: "4px 12px",
-  fontSize: 13,
+const exampleChipStyle = {
+  ...chipBaseStyle,
+  background: "transparent",
+  border: `1px solid ${COLOR.border}`,
+  color: COLOR.secondary,
+  fontFamily: "inherit",
   cursor: "pointer",
 } as const;
 
@@ -115,15 +94,10 @@ export default function BriefLookup() {
     <div>
       <form
         onSubmit={onSubmit}
-        style={{
-          border: "1px solid #232a3a",
-          borderRadius: 10,
-          padding: "18px",
-          background: "#10141d",
-        }}
+        style={{ ...cardStyle, padding: "20px 24px 24px" }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
-          <div style={{ flex: "2 1 260px" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end" }}>
+          <div style={{ flex: "2 1 280px" }}>
             <label style={labelStyle} htmlFor="sp-query">
               Symbol or contract address
             </label>
@@ -135,23 +109,59 @@ export default function BriefLookup() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <div style={{ flex: "1 1 150px" }}>
-            <label style={labelStyle} htmlFor="sp-mode">
+          <div>
+            <span style={labelStyle} id="sp-mode-label">
               Data mode
-            </label>
-            <select
-              id="sp-mode"
-              style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
-              value={mode}
-              onChange={(event) => setMode(event.target.value as BriefMode)}
+            </span>
+            <div
+              role="group"
+              aria-labelledby="sp-mode-label"
+              style={{
+                display: "flex",
+                background: COLOR.inset,
+                border: `1px solid ${COLOR.border}`,
+                borderRadius: 6,
+                padding: 3,
+                gap: 3,
+              }}
             >
-              <option value="live">Live (Coinbase API)</option>
-              <option value="recorded">Recorded (demo snapshot)</option>
-            </select>
+              {(
+                [
+                  { value: "live", label: "Live" },
+                  { value: "recorded", label: "Recorded" },
+                ] as const
+              ).map((option) => {
+                const selected = mode === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setMode(option.value)}
+                    style={{
+                      background: selected ? COLOR.blue : "transparent",
+                      color: selected ? COLOR.text : COLOR.secondary,
+                      border: "none",
+                      borderRadius: 4,
+                      padding: "7px 20px",
+                      fontSize: 14,
+                      fontWeight: selected ? 600 : 400,
+                      fontFamily: "inherit",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div style={{ flex: "1 1 150px" }}>
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 16 }}>
+          <div style={{ flex: "1 1 220px" }}>
             <label style={labelStyle} htmlFor="sp-market">
-              Market price, USD (optional)
+              Market price (USD, optional)
             </label>
             <input
               id="sp-market"
@@ -162,14 +172,14 @@ export default function BriefLookup() {
               onChange={(event) => setMarketPrice(event.target.value)}
             />
           </div>
-          <div style={{ flex: "1 1 180px" }}>
+          <div style={{ flex: "1 1 220px" }}>
             <label style={labelStyle} htmlFor="sp-market-source">
               Quote source (optional)
             </label>
             <input
               id="sp-market-source"
               style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
-              placeholder="e.g. manual input"
+              placeholder="e.g. Demo quote (illustrative)"
               value={marketSource}
               onChange={(event) => setMarketSource(event.target.value)}
             />
@@ -182,21 +192,23 @@ export default function BriefLookup() {
             flexWrap: "wrap",
             gap: 10,
             alignItems: "center",
-            marginTop: 16,
+            marginTop: 20,
           }}
         >
-          <button type="submit" style={buttonStyle} disabled={status.kind === "loading"}>
+          <button type="submit" style={primaryButtonStyle} disabled={status.kind === "loading"}>
             {status.kind === "loading" ? "Building brief…" : "Build research brief"}
           </button>
-          <span style={{ color: "#6b7688", fontSize: 13 }}>Recorded examples:</span>
+          <span style={{ color: COLOR.tertiary, fontSize: 13, marginLeft: 8 }}>
+            Recorded examples:
+          </span>
           {["ANTc", "SANc", "RKTc"].map((symbol) => (
-            <button key={symbol} type="button" style={chipStyle} onClick={() => pickExample(symbol)}>
+            <button key={symbol} type="button" style={exampleChipStyle} onClick={() => pickExample(symbol)}>
               {symbol}
             </button>
           ))}
         </div>
 
-        <p style={{ color: "#6b7688", fontSize: 13, marginBottom: 0 }}>
+        <p style={{ color: COLOR.tertiary, fontSize: 13, lineHeight: 1.6, margin: "16px 0 0" }}>
           {mode === "recorded"
             ? "Recorded mode uses a snapshot of the public API captured on 2026-12-09 (ANTc, SANc, RKTc only). It is demo data, not live data."
             : "Live mode reads the public Coinbase Tokenized Stocks API. StockPilot never invents a market price: premium/discount appears only when you supply a quote and its source."}
@@ -207,12 +219,13 @@ export default function BriefLookup() {
         <p
           role="alert"
           style={{
-            border: "1px solid #9b2c2c",
-            background: "#2a1616",
-            color: "#feb2b2",
+            border: `1px solid ${COLOR.red}`,
+            background: COLOR.card,
+            color: COLOR.text,
             borderRadius: 8,
-            padding: "12px 14px",
+            padding: "12px 16px",
             lineHeight: 1.6,
+            marginTop: 24,
           }}
         >
           {status.message}
@@ -221,10 +234,11 @@ export default function BriefLookup() {
 
       {doneBrief && status.kind === "done" && (
         <div>
-          <div style={{ marginTop: 16 }}>
+          <BriefView brief={doneBrief} mode={status.mode} />
+          <div style={{ marginTop: 24 }}>
             <button
               type="button"
-              style={buttonStyle}
+              style={primaryButtonStyle}
               onClick={() =>
                 watchlist.add({
                   query: doneBrief.symbol,
@@ -240,7 +254,6 @@ export default function BriefLookup() {
                 : "Add to watchlist"}
             </button>
           </div>
-          <BriefView brief={doneBrief} mode={status.mode} />
         </div>
       )}
     </div>
