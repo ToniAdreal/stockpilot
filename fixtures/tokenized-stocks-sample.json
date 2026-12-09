@@ -1,0 +1,46 @@
+{
+  "_recorded": "Recorded from the public Coinbase Tokenized Stocks API (GET https://api.coinbase.com/v1/tokenized-stocks?include_zero_supply=false) on 2026-12-09. Three real records, descriptions truncated. Used as a test/demo fixture; not live data.",
+  "tokens": [
+    {
+      "contract_address": "0xb20000000000000000000016e38FD364d271Ba28",
+      "symbol": "ANTc",
+      "name": "Anthropic, PBC",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/8ab0b05f5367f9125e4c94b1c792d6c31c784dddeb42a3fcbf93b242e8f8645d.png",
+      "total_supply": 13451.20604429,
+      "isin": "US03703U1079",
+      "multiplier": 1,
+      "nav_price": 116.085,
+      "nav_price_updated_at": "2026-12-09T13:08:38Z",
+      "description": "About Anthropic, PBC (Coinbase Tokenized Stock) (ANTc)\n\nAnthropic, PBC (Coinbase Tokenized Stock) is an onchain certific [description truncated in fixture]",
+      "first_mint_date": "2026-11-19T16:52:08Z",
+      "adgm_isin": "AE000A4AYQY2"
+    },
+    {
+      "contract_address": "0xB20000000000000000000017BB66E9301E913A99",
+      "symbol": "SANc",
+      "name": "Banco Santander, S.A.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/e93fcbab94f33ba761eac1c4fc0c0ecee04e30abb9c9f732af807550c7444e14.png",
+      "total_supply": 2491,
+      "isin": "US05964H1059",
+      "multiplier": 1.0105710788687274,
+      "description": "About Banco Santander, S.A. (Coinbase Tokenized Stock) (SANc)\n\nBanco Santander, S.A. (Coinbase Tokenized Stock) is an on [description truncated in fixture]",
+      "first_mint_date": "2026-10-09T19:00:57Z",
+      "adgm_isin": "AE000A4AXSB8"
+    },
+    {
+      "contract_address": "0xb200000000000000000000000D3176ee4af1102d",
+      "symbol": "RKTc",
+      "name": "Rocket Companies, Inc.",
+      "decimals": 8,
+      "icon_url": "https://metadata.coinbase.com/equity_icons/4dde0edccaaf5a6e62a814beeef58402cc8a1aba58ca6aab50f65b2ae28d1127.png",
+      "total_supply": 1630,
+      "isin": "US77311W1018",
+      "multiplier": 1,
+      "description": "About Rocket Companies, Inc. (Coinbase Tokenized Stock) (RKTc)\n\nRocket Companies, Inc. (Coinbase Tokenized Stock) is an  [description truncated in fixture]",
+      "first_mint_date": "2026-11-24T11:05:51Z",
+      "adgm_isin": "AE000A4AXJY9"
+    }
+  ]
+}
